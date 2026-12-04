@@ -1,6 +1,7 @@
-import type { Field, InputValue, Item, Parameters } from './types'
+import type { Field, InputValue } from './types'
+import { toSeconds } from '../domain/leak'
 
-export function validateFields(fields: Field[], values: Parameters) {
+export function validateFields(fields: Field[], values: Record<string, InputValue>) {
   for (const field of fields) {
     const value = values[field.key]
     if (field.type === 'number') {
@@ -11,17 +12,11 @@ export function validateFields(fields: Field[], values: Parameters) {
       return '请填写' + field.label + '。'
     } else if (field.type === 'select' && !field.options?.includes(value)) {
       return '请重新选择' + field.label + '。'
+    } else if (field.type === 'time' && toSeconds(value) === undefined) {
+      return field.label + '请按 HH:MM 填写。'
     }
   }
   return ''
-}
-
-export function emptyRecord(fields: Field[]): Item {
-  const values: Record<string, InputValue> = {}
-  for (const field of fields) {
-    values[field.key] = field.type === 'select' ? (field.options?.[0] ?? '') : ''
-  }
-  return { id: '', name: '', group: '', values, note: '' }
 }
 
 export function fieldValue(raw: string, field: Field): InputValue {

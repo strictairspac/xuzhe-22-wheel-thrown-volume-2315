@@ -1,19 +1,47 @@
 export type InputValue = string | number
-export type Field = { key: string; label: string; type: 'number' | 'text' | 'select'; unit?: string; min?: number; max?: number; step?: number; options?: string[] }
-export type Item = { id: string; name: string; group: string; values: Record<string, InputValue>; note: string }
-export type Scenario = { name: string; description: string; values: Record<string, InputValue> }
+export type Field = { key: string; label: string; type: 'number' | 'text' | 'select' | 'time'; unit?: string; min?: number; max?: number; step?: number; options?: string[] }
 export type Tone = 'good' | 'warn' | 'neutral'
-export type Finding = { id: string; title: string; detail: string; value: string; tone: Tone }
-export type Metric = { label: string; value: string; detail: string }
-export type Mark = { label: string; value: number; limit?: number; group?: string }
-export type PlotBlock = { x: number; y: number; width: number; height: number; label?: string; tone?: Tone }
-export type PlotPath = { points: [number, number][]; tone?: Tone }
-export type PlotLayout = { width: number; height: number; blocks?: PlotBlock[]; paths?: PlotPath[] }
-export type Plot = { title: string; unit: string; marks: Mark[]; variant: 'bars' | 'line' | 'range' | 'matrix' | 'stack'; layout?: PlotLayout }
-export type Result = { headline: string; summary: string; metrics: Metric[]; findings: Finding[]; plot: Plot }
-export type Parameters = Record<string, InputValue>
 
 export type Role = 'operator' | 'reviewer' | 'reader'
-export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; result: Result }
-export type Handoff = { runId: string; at: string; note: string }
-export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }
+export type Cup = 'sample' | 'control'
+
+export type Weighing = { id: string; cup: Cup; at: string; grams: number; voided: boolean; note: string }
+export type LeakConfig = {
+  sampleCup: string
+  controlCup: string
+  freeboard: number
+  area: number
+  startAt: string
+  endAt: string
+  limit: number
+}
+export type Reading = { id: string; cup: Cup; at: string; grams: number }
+export type WeightRange = [number, number]
+export type Bracket = { status: 'ok' | 'pending'; range: WeightRange | null; refs: Reading[]; reason: string; exact: boolean }
+export type LossRange = [number, number]
+export type LeakDecision = 'pass' | 'leak' | 'retest' | 'pending'
+export type CupResult = { start: Bracket; end: Bracket; loss: LossRange | null }
+export type LeakEvaluation = {
+  config: LeakConfig
+  sample: CupResult
+  control: CupResult
+  net: LossRange | null
+  decision: LeakDecision
+  headline: string
+  summary: string
+  refs: Reading[]
+}
+
+export type Approval = {
+  id: string
+  at: string
+  note: string
+  config: LeakConfig
+  sampleLoss: LossRange
+  controlLoss: LossRange
+  netLoss: LossRange
+  limit: number
+  readings: Reading[]
+}
+
+export type State = { role: Role; leak: LeakConfig; weighings: Weighing[]; approvals: Approval[] }
